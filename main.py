@@ -1,3 +1,5 @@
+from time import sleep
+
 from ulang_tahun import *
 from donor_darah import *
 from manajemen_data import *
@@ -55,8 +57,8 @@ data ={
         "gender"    :"P",
         "nomor"     :"081234560003",
         "darah"     :"A",
-        "tinggi"    :"160",
-        "berat"     :"51"
+        "tinggi"    :160,
+        "berat"     :51
     },
     "M004" :{
         "nama"      :"Dina",
@@ -65,8 +67,8 @@ data ={
         "gender"    :"P",
         "nomor"     :"081234560004",
         "darah"     :"B",
-        "tinggi"    :"155",
-        "berat"     :"65"
+        "tinggi"    :155,
+        "berat"     :65
     },
     "M005":{
         "nama"      :"Eko",
@@ -75,8 +77,8 @@ data ={
         "gender"    :"L",
         "nomor"     :"081234560005",
         "darah"     :"A",
-        "tinggi"    :"170",
-        "berat"     :"90"
+        "tinggi"    :170,
+        "berat"     :90
     }
 
 }
@@ -98,5 +100,9 @@ while(True):
     elif pilihan == "5": semua_data(data)
     elif pilihan == "6": donor_darah(data)
     elif pilihan == "7": ulang_tahun(data)
-    elif pilihan == "8": exit()
-
+    elif pilihan == "8": 
+        print("\033[33;1m   See you next time ヾ(^▽^*)))\033[0m")
+        exit()
+    else:
+        print("\033[33;1m   Pilihan tidak ada U_U \n \033[0m")
+    sleep(1)
