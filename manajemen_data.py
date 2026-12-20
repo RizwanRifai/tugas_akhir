@@ -1,6 +1,5 @@
 from datetime import datetime
 
-# warna terminal
 kuning = "\033[33;1m"
 hijau = "\033[92;1m"
 merah = "\033[91;1m"
