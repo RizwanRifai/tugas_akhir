@@ -1,121 +1,66 @@
-from datetime import datetime, date, timedelta
+from datetime import date, datetime, timedelta
 
-def siapa_akan_ulang_tahun(data_mahasiswa):
-    hari_ini = date.today()
-    batas_tanggal = hari_ini + timedelta(days=14)
+def ambil_tgl_sekarang():
+    return date.today()
 
-    daftar_ulang_tahun = []
+def buat_tgl_ultah(hari, bulan, tahun):
+    try:
+        return date(tahun, bulan, hari)
+    except ValueError:
+        return date(tahun, 2, 28)
 
-    for mahasiswa in data_mahasiswa:
-        nama = mahasiswa["nama"]
-        nim = mahasiswa["nim"]
-        tanggal_lahir = datetime.strptime(
-            mahasiswa["tanggal_lahir"], "%d-%m-%Y"
-        ).date()
+def hitung_ultah_berikutnya(ttl_str, hari_ini):
+    tgl_lahir = datetime.strptime(ttl_str, "%d-%m-%Y").date()
+    ultah = buat_tgl_ultah(tgl_lahir.day, tgl_lahir.month, hari_ini.year)
 
-        tahun = hari_ini.year
+    if ultah < hari_ini:
+        ultah = buat_tgl_ultah(tgl_lahir.day, tgl_lahir.month, hari_ini.year + 1)
 
-        # Menentukan ulang tahun berikutnya
+    selisih = (ultah - hari_ini).days
+    usia = ultah.year - tgl_lahir.year
+    return ultah, selisih, usia
+
+def ulang_tahun(data):
+    print("\n\033[36;1m=== SIAPA AKAN ULANG TAHUN? ===\033[0m")
+    hari_ini = ambil_tgl_sekarang()
+    batas_akhir = hari_ini + timedelta(days=14)
+
+    print(f"\033[97;1mTanggal hari ini :\033[0m {hari_ini.strftime('%d-%m-%Y')}")
+    print(f"\033[97;1mPeriode          :\033[0m {hari_ini.strftime('%d-%m-%Y')} s.d. {batas_akhir.strftime('%d-%m-%Y')}")
+    print("\033[36;1m----------------------------------------\033[0m")
+
+    daftar_ultah = []
+    for nim, mhs in data.items():
         try:
-            ulang_tahun = date(
-                tahun, tanggal_lahir.month, tanggal_lahir.day
-            )
+            ultah, selisih, usia = hitung_ultah_berikutnya(mhs["ttl"], hari_ini)
+            if 0 <= selisih <= 14:
+                daftar_ultah.append({
+                    "nim": nim,
+                    "nama": mhs["nama"],
+                    "ttl": mhs["ttl"],
+                    "ultah": ultah.strftime("%d-%m-%Y"),
+                    "usia": usia,
+                    "selisih": selisih
+                })
         except ValueError:
-            # 29 Februari menjadi 28 Februari
-            ulang_tahun = date(tahun, 2, 28)
+            continue
 
-        # Jika ulang tahun tahun ini sudah lewat
-        if ulang_tahun < hari_ini:
-            tahun += 1
+    if not daftar_ultah:
+        print("\033[33;1mTidak ada mahasiswa yang akan berulang tahun")
+        print("dalam 14 hari ke depan.\033[0m\n")
+        return
 
-            try:
-                ulang_tahun = date(
-                    tahun, tanggal_lahir.month, tanggal_lahir.day
-                )
-            except ValueError:
-                ulang_tahun = date(tahun, 2, 28)
+    daftar_ultah.sort(key=lambda item: item["selisih"])
 
-        selisih = (ulang_tahun - hari_ini).days
+    for idx, item in enumerate(daftar_ultah, start=1):
+        sisa_teks = "Hari ini!" if item["selisih"] == 0 else f"{item['selisih']} hari lagi"
+        print(f"\033[33;1m{idx}. {item['nama']}\033[0m")
+        print(f"   \033[97;1mNIM           :\033[0m {item['nim']}")
+        print(f"   \033[97;1mTanggal lahir :\033[0m {item['ttl']}")
+        print(f"   \033[97;1mUlang tahun   :\033[0m {item['ultah']}")
+        print(f"   \033[97;1mUsia          :\033[0m {item['usia']} tahun")
+        print(f"   \033[97;1mSisa waktu    :\033[0m \033[32;1m{sisa_teks}\033[0m")
 
-        if 0 <= selisih <= 14:
-            usia = ulang_tahun.year - tanggal_lahir.year
-
-            daftar_ulang_tahun.append({
-                "nama": nama,
-                "nim": nim,
-                "tanggal_lahir": tanggal_lahir,
-                "ulang_tahun": ulang_tahun,
-                "usia": usia,
-                "selisih": selisih
-            })
-
-    # Mengurutkan berdasarkan ulang tahun terdekat
-    daftar_ulang_tahun.sort(key=lambda x: x["selisih"])
-
-    print("\n=== SIAPA AKAN ULANG TAHUN? ===\n")
-    print("Tanggal hari ini :", hari_ini.strftime("%d-%m-%Y"))
-    print(
-        "Periode          :",
-        hari_ini.strftime("%d-%m-%Y"),
-        "s.d.",
-        batas_tanggal.strftime("%d-%m-%Y")
-    )
-
-    print("-" * 40)
-
-    if not daftar_ulang_tahun:
-        print("Tidak ada mahasiswa yang akan berulang tahun")
-        print("dalam 14 hari ke depan.")
-    else:
-        for i, m in enumerate(daftar_ulang_tahun, 1):
-            print(f"\n{i}. {m['nama']}")
-            print(f"   NIM           : {m['nim']}")
-            print(
-                f"   Tanggal lahir : "
-                f"{m['tanggal_lahir'].strftime('%d-%m-%Y')}"
-            )
-            print(
-                f"   Ulang tahun   : "
-                f"{m['ulang_tahun'].strftime('%d-%m-%Y')}"
-            )
-            print(f"   Usia          : {m['usia']} tahun")
-            print(f"   Sisa waktu    : {m['selisih']} hari lagi")
-
-    print("\n" + "-" * 40)
-    print(
-        "Jumlah mahasiswa yang akan ulang tahun:",
-        len(daftar_ulang_tahun)
-    )
-
-
-# Contoh data mahasiswa
-data_mahasiswa = [
-    {
-        "nama": "Andi",
-        "nim": "M001",
-        "tanggal_lahir": "20-12-2006"
-    },
-    {
-        "nama": "Budi",
-        "nim": "M002",
-        "tanggal_lahir": "25-12-2006"
-    },
-    {
-        "nama": "Citra",
-        "nim": "M003",
-        "tanggal_lahir": "03-01-2007"
-    },
-    {
-        "nama": "Dina",
-        "nim": "M004",
-        "tanggal_lahir": "18-12-2006"
-    },
-    {
-        "nama": "Eko",
-        "nim": "M005",
-        "tanggal_lahir": "28-12-2006"
-    }
-]
-
-# Menjalankan program
-siapa_akan_ulang_tahun(data_mahasiswa)
+    print("\033[36;1m----------------------------------------\033[0m")
+    print(f"\033[32;1mJumlah mahasiswa yang akan ulang tahun: {len(daftar_ultah)}\033[0m\n")
+    return
